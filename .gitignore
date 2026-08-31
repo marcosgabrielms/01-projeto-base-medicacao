@@ -1,0 +1,19 @@
+# Dependências
+node_modules/
+
+# Banco de dados gerado localmente
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# Variáveis de ambiente
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
