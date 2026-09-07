@@ -5,24 +5,31 @@
  * evento -> ação -> estado -> render -> tela. Sempre nesse sentido.
  * ============================================================
  */
-import { 
+import {
   listMedications,
-  createMedication
+  createMedication,
+  getMedication,
+  removeMedication
 } from "./api.js";
 
-import { 
-  subscribe, 
-  getState, 
-  setMedications, 
+import {
+  subscribe,
+  getState,
+  setMedications,
   setError,
-  addMedication
+  addMedication,
+  selectMedication,
+  clearSelection,
+  setDetailError,
+  removeMedicationFromState
 } from "./state.js";
 
-import { 
+import {
   renderMedicationList,
-  renderCounter, 
-  renderLoading, 
-  renderError
+  renderCounter,
+  renderLoading,
+  renderError,
+  renderDetail
 } from "./render.js";
 
 const medicationListElement = document.querySelector("#medication-list");
@@ -51,12 +58,8 @@ function renderApp(state) {
     return;
   }
 
-  renderMedicationList(
-    state.medications, 
-    medicationListElement);
-
-  // PASSO 4: chame renderDetail(state, detailPanelElement) aqui
-
+  renderMedicationList(state.medications, medicationListElement);
+  renderDetail(state, detailPanelElement);
   renderCounter(state.medications.length, resultCounterElement);
 }
 
@@ -116,13 +119,45 @@ start();
 
 // ============================================================
 // PASSO 4 — clique num cartão da lista (delegação de evento no <ul>)
-//   event.target.closest('[data-medication-id]') -> selectMedication(id)
-//   -> buscar o detalhe com getMedication(id) -> tratar 404
+medicationListElement.addEventListener("click", async (event) => {
+  const card = event.target.closest("[data-medication-id]");
+
+  if (!card) {
+    return;
+  }
+
+  const id = Number(card.dataset.medicationId);
+
+  try {
+    await getMedication(id);
+    selectMedication(id);
+  } catch (error) {
+    setDetailError(error.message);
+  }
+});
+
+detailPanelElement.addEventListener("click", (event) => {
+  if (event.target.id === "close-detail-button") {
+    clearSelection();
+  }
+})
 // ============================================================
 
 
 // ============================================================
 // PASSO 5 — clique em "Suspender" dentro do painel de detalhe
-//   (delegação de evento no #detail-panel, já que ele é redesenhado)
-//   removeMedication(id) -> removeMedicationFromState(id)
+detailPanelElement.addEventListener("click", async (event) => {
+  if (event.target.id !== "remove-button") {
+    return;
+  }
+
+  const state = getState();
+
+  try {
+    await removeMedication(state.selectedId);
+    removeMedicationFromState(state.selectedId);
+  } catch (error) {
+    setDetailError(error.message);
+  }
+});
 // ============================================================

@@ -72,8 +72,16 @@ export function addMedication(medication) {
 
 // ============================================================
 // PASSO 4 — implemente selectMedication(id) e clearSelection()
-//   selectMedication: guarda o id, zera erro de detalhe, notify()
-//   clearSelection: volta selectedId para null, notify()
+export function selectMedication(id) {
+  state.selectedId = id;
+  state.detailErrorMessage = null;
+  notify();
+}
+
+export function clearSelection() {
+  state.selectedId = null;
+  notify();
+}
 // ============================================================
 
 
@@ -86,5 +94,12 @@ export function setDetailError(message) {
 
 // ============================================================
 // PASSO 5 — implemente removeMedicationFromState(id)
-//   filtra o array tirando o id removido, limpa a seleção, notify()
+export function removeMedicationFromState(id) {
+  state.medications = state.medications.filter(
+    (medication) => medication.id !== id
+  );
+
+  state.selectedId = null;
+  notify();
+}
 // ============================================================

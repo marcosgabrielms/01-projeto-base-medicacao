@@ -73,8 +73,35 @@ export function renderError(message, container) {
 
 // ============================================================
 // PASSO 4 — implemente renderDetail(state, container)
-//   sem selectedMedication -> container.hidden = true; container.innerHTML = ""
-//   com selectedMedication -> desenhe nome, paciente, dosagem, via, horário,
-//   observações (se houver) e um botão <button id="remove-button">Suspender</button>
-//   dica: veja o padrão renderDetail do Mini-Prontuário (gabarito da Atividade 01)
+export function renderDetail(state, container) {
+  const medication = state.selectedMedication;
+
+  if (!medication) {
+    container.hidden = true;
+    container.innerHTML = "";
+    return;
+  }
+
+  container.hidden = false;
+
+  container.innerHTML = `
+    <div class="detail-card">
+      <h2>${escapeHtml(medication.medicationName)}</h2>
+
+      <p><strong>Paciente:</strong> ${escapeHtml(medication.patientName)}</p>
+      <p><strong>Dosagem:</strong> ${escapeHtml(medication.dosage)}</p>
+      <p><strong>Via:</strong> ${escapeHtml(medication.route)}</p>
+      <p><strong>Horário:</strong> ${formatDateTime(medication.scheduledAt)}</p>
+
+      ${
+        medication.notes
+          ? `<p><strong>Observações:</strong> ${escapeHtml(medication.notes)}</p>`
+          : ""
+      }
+
+      <button id="remove-button">Suspender</button>
+      <button id="close-detail-button">Fechar</button>
+    </div>
+  `;
+}
 // ============================================================

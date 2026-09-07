@@ -51,13 +51,39 @@ export async function createMedication(medication) {
 
 // ============================================================
 // PASSO 4 — implemente getMedication(id)
-//   fetch(`${MEDICATIONS_URL}/${id}`)
-//   response.status === 404 -> throw new Error("Prescrição não encontrada.")
+export async function getMedication(id) {
+  const response = await fetch(`${MEDICATIONS_URL}/${id}`);
+
+  if (response.status === 404) {
+    throw new Error("Prescrição não encontrada.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Não foi possível carregar a prescrição (HTTP ${response.status})`
+    );
+  }
+
+  return response.json();
+}
 // ============================================================
 
 
 // ============================================================
 // PASSO 5 — implemente removeMedication(id)
-//   method: "DELETE"
-//   sucesso = response.status === 204 (sem corpo, não dá pra fazer .json())
+export async function removeMedication(id) {
+  const response = await fetch(`${MEDICATIONS_URL}/${id}`, {
+    method: "DELETE",
+  });
+
+  if (response.status === 404) {
+    throw new Error("Prescrição não encontrada.");
+  }
+
+  if (response.status !== 204) {
+    throw new Error(
+      `Não foi possível suspender a prescrição (HTTP ${response.status})`
+    );
+  }
+}
 // ============================================================
